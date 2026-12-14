@@ -1,0 +1,195 @@
+
+import { useState } from "react";
+import ProductsPage from "./ProductsPage";
+import "./AdminDashboard.css";
+
+type AdminSection =
+  | "overview"
+  | "products"
+  | "categories"
+  | "inventory"
+  | "orders"
+  | "customers"
+  | "settings";
+
+const navigation: { id: AdminSection; label: string; icon: string }[] = [
+  { id: "overview", label: "Overview", icon: "◈" },
+  { id: "products", label: "Products", icon: "▣" },
+  { id: "categories", label: "Categories", icon: "▦" },
+  { id: "inventory", label: "Inventory", icon: "◫" },
+  { id: "orders", label: "Orders", icon: "▤" },
+  { id: "customers", label: "Customers", icon: "♙" },
+  { id: "settings", label: "Settings", icon: "⚙" },
+];
+
+const descriptions: Record<AdminSection, string> = {
+  overview: "Your store at a glance.",
+  products: "Manage your product catalogue.",
+  categories: "Organise your shopping collections.",
+  inventory: "Monitor product stock levels.",
+  orders: "Review and manage customer orders.",
+  customers: "Customer management workspace.",
+  settings: "Store configuration and preferences.",
+};
+
+export default function AdminDashboard() {
+  const [activeSection, setActiveSection] =
+    useState<AdminSection>("overview");
+
+  return (
+    <main className="admin-shell">
+      <aside className="admin-sidebar">
+        <a className="admin-brand" href="/">
+          <span className="admin-brand-mark">S</span>
+          <span>
+            SHOPJOY
+            <small>ADMIN STUDIO</small>
+          </span>
+        </a>
+
+        <div className="admin-workspace">
+          <span className="admin-workspace-dot" />
+          Store workspace
+          <span className="admin-workspace-arrow">⌄</span>
+        </div>
+
+        <span className="admin-nav-heading">WORKSPACE</span>
+
+        <nav className="admin-navigation" aria-label="Admin navigation">
+          {navigation.map((item) => (
+            <button
+              key={item.id}
+              className={
+                activeSection === item.id
+                  ? "admin-nav-item active"
+                  : "admin-nav-item"
+              }
+              onClick={() => setActiveSection(item.id)}
+            >
+              <span className="admin-nav-icon">{item.icon}</span>
+              {item.label}
+              {item.id === "orders" && (
+                <span className="admin-nav-badge">0</span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className="admin-sidebar-bottom">
+          <div className="admin-profile">
+            <div className="admin-avatar">S</div>
+            <div>
+              <strong>Store Owner</strong>
+              <small>Administrator preview</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section className="admin-main">
+        <header className="admin-topbar">
+          <div>
+            <span className="admin-breadcrumb">SHOPJOY / ADMIN</span>
+            <h1>Store management</h1>
+          </div>
+          <a className="admin-store-link" href="/">
+            View storefront ↗
+          </a>
+        </header>
+
+        <div className="admin-content">
+          <div className="admin-page-intro">
+            <div>
+              <span className="admin-eyebrow">YOUR BUSINESS</span>
+              <h2>
+                {navigation.find((item) => item.id === activeSection)?.label}
+              </h2>
+              <p>{descriptions[activeSection]}</p>
+            </div>
+            <span className="admin-preview-label">PREVIEW MODE</span>
+          </div>
+
+          {activeSection === "products" ? (
+            <ProductsPage />
+          ) : activeSection === "overview" ? (
+            <>
+              <div className="admin-welcome">
+                <div>
+                  <span>WELCOME TO YOUR STORE</span>
+                  <h2>Make room for more joy.</h2>
+                  <p>
+                    Your ShopJoy management workspace is taking shape.
+                    Build your catalogue and prepare your store for launch.
+                  </p>
+                </div>
+                <div className="admin-welcome-symbol">S</div>
+              </div>
+
+              <div className="admin-stat-grid">
+                <article className="admin-stat-card">
+                  <span>Total products</span>
+                  <strong>04</strong>
+                  <small>Demo catalogue only</small>
+                </article>
+                <article className="admin-stat-card">
+                  <span>Active orders</span>
+                  <strong>00</strong>
+                  <small>No real orders connected</small>
+                </article>
+                <article className="admin-stat-card">
+                  <span>Customers</span>
+                  <strong>00</strong>
+                  <small>Customer system pending</small>
+                </article>
+                <article className="admin-stat-card">
+                  <span>Store status</span>
+                  <strong className="admin-status">Building</strong>
+                  <small>Not accepting orders</small>
+                </article>
+              </div>
+
+              <section className="admin-panel">
+                <div className="admin-panel-heading">
+                  <div>
+                    <span className="admin-eyebrow">NEXT STEPS</span>
+                    <h3>Prepare your store</h3>
+                  </div>
+                </div>
+
+                {[
+                  ["01", "Build your product catalogue", "Add and organise products."],
+                  ["02", "Configure inventory", "Prepare accurate stock records."],
+                  ["03", "Set up store operations", "Prepare shipping and return policies."],
+                  ["04", "Prepare checkout", "Connect verified payment and order systems."],
+                ].map(([number, title, description]) => (
+                  <div className="admin-task" key={number}>
+                    <span>{number}</span>
+                    <div>
+                      <strong>{title}</strong>
+                      <small>{description}</small>
+                    </div>
+                    <span className="admin-task-status">PENDING</span>
+                  </div>
+                ))}
+              </section>
+            </>
+          ) : (
+            <section className="admin-panel admin-coming-soon">
+              <span className="admin-eyebrow">WORKSPACE MODULE</span>
+              <h3>{navigation.find((item) => item.id === activeSection)?.label}</h3>
+              <p>
+                This workspace is planned. Its real functionality will be
+                connected in upcoming development milestones.
+              </p>
+              <span className="admin-task-status">NOT CONNECTED</span>
+            </section>
+          )}
+        </div>
+
+        <footer className="admin-footer">
+          SHOPJOY ADMIN STUDIO <span>·</span> DEVELOPMENT PREVIEW
+        </footer>
+      </section>
+    </main>
+  );
+}
