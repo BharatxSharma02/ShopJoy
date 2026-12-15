@@ -6,6 +6,7 @@ import InventoryPage from "./InventoryPage";
 import OrdersPage from "./OrdersPage";
 import CustomersPage from "./CustomersPage";
 import SettingsPage from "./SettingsPage";
+import PromotionsPage from "./PromotionsPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -15,6 +16,7 @@ type AdminSection =
   | "inventory"
   | "orders"
   | "customers"
+  | "promotions"
   | "settings";
 
 const navigation: { id: AdminSection; label: string; icon: string }[] = [
@@ -24,6 +26,7 @@ const navigation: { id: AdminSection; label: string; icon: string }[] = [
   { id: "inventory", label: "Inventory", icon: "◷" },
   { id: "orders", label: "Orders", icon: "▧" },
   { id: "customers", label: "Customers", icon: "◎" },
+  { id: "promotions", label: "Promotions", icon: "✦" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -34,6 +37,7 @@ const descriptions: Record<AdminSection, string> = {
   inventory: "Monitor product stock levels.",
   orders: "Review and manage customer orders.",
   customers: "Manage customer relationships and records.",
+  promotions: "Create and manage discount campaigns.",
   settings: "Configure your store identity and preferences.",
 };
 
@@ -125,6 +129,8 @@ export default function AdminDashboard() {
             <OrdersPage />
           ) : activeSection === "customers" ? (
             <CustomersPage />
+          ) : activeSection === "promotions" ? (
+            <PromotionsPage />
           ) : activeSection === "settings" ? (
             <SettingsPage />
           ) : activeSection === "overview" ? (
