@@ -18,6 +18,18 @@ export type AdminProduct = {
 
 export const CATEGORY_STORAGE_KEY = "shopjoy-admin-categories";
 export const PRODUCT_STORAGE_KEY = "shopjoy-admin-products";
+export const INVENTORY_HISTORY_KEY = "shopjoy-inventory-history";
+
+export type InventoryMovement = {
+  id: string;
+  productId: string;
+  productName: string;
+  change: number;
+  previousStock: number;
+  newStock: number;
+  reason: string;
+  createdAt: string;
+};
 
 export const DEFAULT_CATEGORIES: AdminCategory[] = [
   { id: "fashion", name: "Fashion", description: "Clothing and everyday style", slug: "fashion", active: true },
@@ -72,7 +84,6 @@ function writeArray(key: string, value: unknown[]): void {
 
 export function getAdminCategories(): AdminCategory[] {
   const saved = readArray(CATEGORY_STORAGE_KEY);
-
   if (!saved) return DEFAULT_CATEGORIES;
 
   return saved
@@ -80,13 +91,16 @@ export function getAdminCategories(): AdminCategory[] {
       typeof item === "object" && item !== null
     )
     .map((item, index) => {
-      const name = typeof item.name === "string" ? item.name : "Unnamed category";
+      const name =
+        typeof item.name === "string" ? item.name : "Unnamed category";
 
       return {
         id: typeof item.id === "string" ? item.id : `category-${index}`,
         name,
-        description: typeof item.description === "string" ? item.description : "",
-        slug: typeof item.slug === "string" ? item.slug : createAdminSlug(name),
+        description:
+          typeof item.description === "string" ? item.description : "",
+        slug:
+          typeof item.slug === "string" ? item.slug : createAdminSlug(name),
         active: typeof item.active === "boolean" ? item.active : true,
       };
     });
@@ -98,27 +112,55 @@ export function saveAdminCategories(categories: AdminCategory[]): void {
 
 export function getAdminProducts(): AdminProduct[] {
   const saved = readArray(PRODUCT_STORAGE_KEY);
-
   if (!saved) return DEFAULT_PRODUCTS;
 
   return saved
     .filter((item): item is Record<string, unknown> =>
       typeof item === "object" && item !== null
     )
-    .filter((item) =>
-      typeof item.name === "string" &&
-      typeof item.category === "string"
+    .filter(
+      (item) =>
+        typeof item.name === "string" &&
+        typeof item.category === "string"
     )
     .map((item, index) => ({
       id: String(item.id ?? `product-${index}`),
       name: String(item.name),
       category: String(item.category),
       price: Number(item.price) || 0,
-      stock: Number(item.stock) || 0,
+      stock: Math.max(0, Math.floor(Number(item.stock) || 0)),
       status: item.status === "Active" ? "Active" : "Draft",
     }));
 }
 
 export function saveAdminProducts(products: AdminProduct[]): void {
   writeArray(PRODUCT_STORAGE_KEY, products);
+}
+
+export function getInventoryHistory(): InventoryMovement[] {
+  const saved = readArray(INVENTORY_HISTORY_KEY);
+  if (!saved) return [];
+
+  return saved.filter((item): item is InventoryMovement => {
+    if (typeof item !== "object" || item === null) return false;
+
+    const record = item as Record<string, unknown>;
+
+    return (
+      typeof record.id === "string" &&
+      typeof record.productId === "string" &&
+      typeof record.productName === "string" &&
+      typeof record.change === "number" &&
+      typeof record.previousStock === "number" &&
+      typeof record.newStock === "number" &&
+      typeof record.reason === "string" &&
+      typeof record.createdAt === "string"
+    );
+  });
+}
+
+export function saveInventoryHistory(
+  history: InventoryMovement[]
+): void {
+  writeArray(INVENTORY_HISTORY_KEY, history);
 }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import ProductsPage from "./ProductsPage";
 import CategoriesPage from "./CategoriesPage";
+import InventoryPage from "./InventoryPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -16,10 +17,10 @@ type AdminSection =
 const navigation: { id: AdminSection; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "◈" },
   { id: "products", label: "Products", icon: "▣" },
-  { id: "categories", label: "Categories", icon: "▦" },
-  { id: "inventory", label: "Inventory", icon: "◫" },
-  { id: "orders", label: "Orders", icon: "▤" },
-  { id: "customers", label: "Customers", icon: "♙" },
+  { id: "categories", label: "Categories", icon: "▤" },
+  { id: "inventory", label: "Inventory", icon: "◷" },
+  { id: "orders", label: "Orders", icon: "▧" },
+  { id: "customers", label: "Customers", icon: "◎" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -36,6 +37,9 @@ const descriptions: Record<AdminSection, string> = {
 export default function AdminDashboard() {
   const [activeSection, setActiveSection] =
     useState<AdminSection>("overview");
+
+  const activeLabel =
+    navigation.find((item) => item.id === activeSection)?.label ?? "Overview";
 
   return (
     <main className="admin-shell">
@@ -94,7 +98,7 @@ export default function AdminDashboard() {
             <h1>Store management</h1>
           </div>
           <a className="admin-store-link" href="/">
-            View storefront ↗
+            View storefront →
           </a>
         </header>
 
@@ -102,9 +106,7 @@ export default function AdminDashboard() {
           <div className="admin-page-intro">
             <div>
               <span className="admin-eyebrow">YOUR BUSINESS</span>
-              <h2>
-                {navigation.find((item) => item.id === activeSection)?.label}
-              </h2>
+              <h2>{activeLabel}</h2>
               <p>{descriptions[activeSection]}</p>
             </div>
             <span className="admin-preview-label">PREVIEW MODE</span>
@@ -114,6 +116,8 @@ export default function AdminDashboard() {
             <ProductsPage />
           ) : activeSection === "categories" ? (
             <CategoriesPage />
+          ) : activeSection === "inventory" ? (
+            <InventoryPage />
           ) : activeSection === "overview" ? (
             <>
               <div className="admin-welcome">
@@ -179,7 +183,7 @@ export default function AdminDashboard() {
           ) : (
             <section className="admin-panel admin-coming-soon">
               <span className="admin-eyebrow">WORKSPACE MODULE</span>
-              <h3>{navigation.find((item) => item.id === activeSection)?.label}</h3>
+              <h3>{activeLabel}</h3>
               <p>
                 This workspace is planned. Its real functionality will be
                 connected in upcoming development milestones.
