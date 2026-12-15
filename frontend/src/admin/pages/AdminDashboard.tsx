@@ -5,6 +5,7 @@ import CategoriesPage from "./CategoriesPage";
 import InventoryPage from "./InventoryPage";
 import OrdersPage from "./OrdersPage";
 import CustomersPage from "./CustomersPage";
+import SettingsPage from "./SettingsPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -33,7 +34,7 @@ const descriptions: Record<AdminSection, string> = {
   inventory: "Monitor product stock levels.",
   orders: "Review and manage customer orders.",
   customers: "Manage customer relationships and records.",
-  settings: "Store configuration and preferences.",
+  settings: "Configure your store identity and preferences.",
 };
 
 export default function AdminDashboard() {
@@ -124,6 +125,8 @@ export default function AdminDashboard() {
             <OrdersPage />
           ) : activeSection === "customers" ? (
             <CustomersPage />
+          ) : activeSection === "settings" ? (
+            <SettingsPage />
           ) : activeSection === "overview" ? (
             <>
               <div className="admin-welcome">
@@ -186,17 +189,7 @@ export default function AdminDashboard() {
                 ))}
               </section>
             </>
-          ) : (
-            <section className="admin-panel admin-coming-soon">
-              <span className="admin-eyebrow">WORKSPACE MODULE</span>
-              <h3>{activeLabel}</h3>
-              <p>
-                This workspace is planned. Its real functionality will be
-                connected in upcoming development milestones.
-              </p>
-              <span className="admin-task-status">NOT CONNECTED</span>
-            </section>
-          )}
+          ) : null}
         </div>
 
         <footer className="admin-footer">
