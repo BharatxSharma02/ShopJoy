@@ -17,6 +17,10 @@ const categoriesEntry = fileURLToPath(
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    host: "0.0.0.0",
+    allowedHosts: [".loca.lt"],
+  },
   build: {
     rollupOptions: {
       input: {

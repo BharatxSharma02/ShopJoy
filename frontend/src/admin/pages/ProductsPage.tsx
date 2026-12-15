@@ -1,82 +1,25 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./ProductsPage.css";
-
-interface AdminProduct {
-  id: string;
-  name: string;
-  category: string;
-  price: number;
-  stock: number;
-  status: "Active" | "Draft";
-}
-
-const STORAGE_KEY = "shopjoy-admin-products";
-
-const initialProducts: AdminProduct[] = [
-  {
-    id: "demo-1",
-    name: "Aura Minimal Watch",
-    category: "Accessories",
-    price: 2499,
-    stock: 12,
-    status: "Active",
-  },
-  {
-    id: "demo-2",
-    name: "Everyday Carry Backpack",
-    category: "Fashion",
-    price: 1899,
-    stock: 8,
-    status: "Active",
-  },
-  {
-    id: "demo-3",
-    name: "Studio Wireless Headphones",
-    category: "Electronics",
-    price: 3299,
-    stock: 0,
-    status: "Draft",
-  },
-  {
-    id: "demo-4",
-    name: "Modern Ceramic Vase",
-    category: "Home & Living",
-    price: 999,
-    stock: 5,
-    status: "Active",
-  },
-];
-
-const categories = [
-  "Fashion",
-  "Electronics",
-  "Home & Living",
-  "Accessories",
-  "Beauty & Personal Care",
-  "Sports & Fitness",
-  "Toys & Games",
-  "Books & Stationery",
-];
+import {
+  getAdminCategories,
+  getAdminProducts,
+  saveAdminProducts,
+  type AdminCategory,
+  type AdminProduct,
+} from "../data/adminStore";
 
 const emptyForm = {
   name: "",
-  category: "Fashion",
+  category: "",
   price: "",
   stock: "",
   status: "Draft" as "Active" | "Draft",
 };
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<AdminProduct[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) as AdminProduct[] : initialProducts;
-    } catch {
-      return initialProducts;
-    }
-  });
-
+  const [products, setProducts] = useState<AdminProduct[]>(getAdminProducts);
+  const [categories, setCategories] = useState<AdminCategory[]>(getAdminCategories);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -84,8 +27,27 @@ export default function ProductsPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    saveAdminProducts(products);
   }, [products]);
+
+  useEffect(() => {
+    function refreshCategories() {
+      setCategories(getAdminCategories());
+    }
+
+    window.addEventListener("storage", refreshCategories);
+    window.addEventListener("focus", refreshCategories);
+
+    return () => {
+      window.removeEventListener("storage", refreshCategories);
+      window.removeEventListener("focus", refreshCategories);
+    };
+  }, []);
+
+  const availableCategories = useMemo(
+    () => categories.filter((category) => category.active),
+    [categories]
+  );
 
   const filteredProducts = products.filter((product) =>
     `${product.name} ${product.category}`
@@ -94,13 +56,23 @@ export default function ProductsPage() {
   );
 
   function openAddForm() {
-    setForm(emptyForm);
+    const currentCategories = getAdminCategories();
+    setCategories(currentCategories);
+
+    const firstActive = currentCategories.find((category) => category.active);
+
+    setForm({
+      ...emptyForm,
+      category: firstActive?.name ?? "",
+    });
     setEditingId(null);
     setError("");
     setShowForm(true);
   }
 
   function openEditForm(product: AdminProduct) {
+    setCategories(getAdminCategories());
+
     setForm({
       name: product.name,
       category: product.category,
@@ -108,6 +80,7 @@ export default function ProductsPage() {
       stock: String(product.stock),
       status: product.status,
     });
+
     setEditingId(product.id);
     setError("");
     setShowForm(true);
@@ -118,6 +91,7 @@ export default function ProductsPage() {
 
     const price = Number(form.price);
     const stock = Number(form.stock);
+    const currentCategories = getAdminCategories();
 
     if (!form.name.trim()) {
       setError("Please enter a product name.");
@@ -134,10 +108,20 @@ export default function ProductsPage() {
       return;
     }
 
+    const selectedCategory = currentCategories.find(
+      (category) => category.name === form.category && category.active
+    );
+
+    if (!selectedCategory) {
+      setError("Please select an active category from Category Manager.");
+      setCategories(currentCategories);
+      return;
+    }
+
     const product: AdminProduct = {
       id: editingId ?? `product-${Date.now()}`,
       name: form.name.trim(),
-      category: form.category,
+      category: selectedCategory.name,
       price,
       stock,
       status: form.status,
@@ -219,9 +203,7 @@ export default function ProductsPage() {
             Product name
             <input
               value={form.name}
-              onChange={(event) =>
-                setForm({ ...form, name: event.target.value })
-              }
+              onChange={(event) => setForm({ ...form, name: event.target.value })}
               placeholder="Enter product name"
               required
             />
@@ -232,12 +214,17 @@ export default function ProductsPage() {
               Category
               <select
                 value={form.category}
-                onChange={(event) =>
-                  setForm({ ...form, category: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, category: event.target.value })}
+                required
+                disabled={availableCategories.length === 0}
               >
-                {categories.map((category) => (
-                  <option key={category} value={category}>{category}</option>
+                {availableCategories.length === 0 && (
+                  <option value="">No active categories available</option>
+                )}
+                {availableCategories.map((category) => (
+                  <option key={category.id} value={category.name}>
+                    {category.name}
+                  </option>
                 ))}
               </select>
             </label>
@@ -249,9 +236,7 @@ export default function ProductsPage() {
                 min="1"
                 step="0.01"
                 value={form.price}
-                onChange={(event) =>
-                  setForm({ ...form, price: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, price: event.target.value })}
                 placeholder="e.g. 1499"
                 required
               />
@@ -264,9 +249,7 @@ export default function ProductsPage() {
                 min="0"
                 step="1"
                 value={form.stock}
-                onChange={(event) =>
-                  setForm({ ...form, stock: event.target.value })
-                }
+                onChange={(event) => setForm({ ...form, stock: event.target.value })}
                 placeholder="e.g. 20"
                 required
               />
@@ -299,7 +282,11 @@ export default function ProductsPage() {
             >
               Cancel
             </button>
-            <button type="submit" className="pm-primary-button">
+            <button
+              type="submit"
+              className="pm-primary-button"
+              disabled={availableCategories.length === 0}
+            >
               {editingId ? "Save changes" : "Create product"}
             </button>
           </div>

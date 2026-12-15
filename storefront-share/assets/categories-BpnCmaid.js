@@ -1,0 +1,1 @@
+import{i as e,n as t,r as n,t as r}from"./jsx-runtime-QuetPLPK.js";import{t as i}from"./CategoriesPage-B_OXJDNg.js";var a=e(n(),1),o=e(t(),1),s=r();o.createRoot(document.getElementById(`categories-root`)).render((0,s.jsx)(a.StrictMode,{children:(0,s.jsx)(i,{})}));
