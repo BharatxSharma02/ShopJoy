@@ -1,109 +1,192 @@
 
--- SHOPJOY: Transaction-safe inventory adjustment
--- Draft only. Review against the actual schema before execution.
+-- ShopJoy: Atomic product and variant inventory adjustments.
+-- Products without variants use products.stock_quantity.
+-- Products with variants use product_variants.stock_quantity.
 
-CREATE OR REPLACE FUNCTION public.adjust_product_inventory(
-    p_product_id UUID,
-    p_change INTEGER,
-    p_reason TEXT
+drop function if exists public.adjust_product_inventory(uuid, integer, text);
+drop function if exists public.adjust_product_inventory(uuid, uuid, integer, text);
+
+create or replace function public.adjust_product_inventory(
+  p_product_id uuid,
+  p_variant_id uuid,
+  p_change integer,
+  p_reason text
 )
-RETURNS TABLE (
-    product_id UUID,
-    previous_stock INTEGER,
-    quantity_changed INTEGER,
-    new_stock INTEGER,
-    movement_id UUID
+returns table (
+  product_id uuid,
+  variant_id uuid,
+  quantity_change integer,
+  previous_quantity integer,
+  new_quantity integer,
+  movement_id uuid
 )
-LANGUAGE plpgsql
-SECURITY INVOKER
-SET search_path = ''
-AS $$
-DECLARE
-    v_previous_stock INTEGER;
-    v_new_stock INTEGER;
-    v_movement_id UUID;
-    v_admin_id UUID;
-    v_reason TEXT;
-BEGIN
-    v_admin_id := auth.uid();
-    v_reason := pg_catalog.btrim(p_reason);
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_user_id uuid;
+  v_previous_quantity integer;
+  v_new_quantity integer;
+  v_has_variants boolean;
+  v_movement_id uuid;
+begin
+  v_user_id := auth.uid();
 
-    IF v_admin_id IS NULL THEN
-        RAISE EXCEPTION 'Authentication required';
-    END IF;
+  if v_user_id is null then
+    raise exception using
+      errcode = 'P0001',
+      message = 'Authentication required';
+  end if;
 
-    IF p_change IS NULL OR p_change = 0 THEN
-        RAISE EXCEPTION 'Stock change must not be zero';
-    END IF;
+  if not exists (
+    select 1
+    from public.admin_roles ar
+    where ar.user_id = v_user_id
+      and ar.role in ('owner', 'admin', 'inventory_manager')
+  ) then
+    raise exception using
+      errcode = 'P0001',
+      message = 'Inventory permission required';
+  end if;
 
-    IF v_reason IS NULL OR v_reason = '' OR
-       pg_catalog.length(v_reason) > 500 THEN
-        RAISE EXCEPTION 'A valid adjustment reason is required';
-    END IF;
+  if p_product_id is null then
+    raise exception using
+      errcode = 'P0001',
+      message = 'Product ID is required';
+  end if;
 
-    IF NOT EXISTS (
-        SELECT 1
-        FROM public.admin_roles AS ar
-        WHERE ar.user_id = v_admin_id
-          AND ar.role IN ('owner', 'admin', 'inventory_manager')
-    ) THEN
-        RAISE EXCEPTION 'Inventory permission denied';
-    END IF;
+  if p_change is null or p_change = 0 then
+    raise exception using
+      errcode = 'P0001',
+      message = 'Stock change must be non-zero';
+  end if;
 
-    SELECT p.stock_quantity
-    INTO v_previous_stock
-    FROM public.products AS p
-    WHERE p.id = p_product_id
-      AND p.status <> 'archived'
-    FOR UPDATE;
+  if p_reason is null
+     or length(btrim(p_reason)) < 3
+     or length(btrim(p_reason)) > 500 then
+    raise exception using
+      errcode = 'P0001',
+      message = 'Reason must contain 3 to 500 characters';
+  end if;
 
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Product not found or archived';
-    END IF;
+  -- Lock the parent product first to serialize adjustments.
+  perform 1
+  from public.products p
+  where p.id = p_product_id
+  for update;
 
-    IF v_previous_stock + p_change < 0 THEN
-        RAISE EXCEPTION 'Insufficient stock';
-    END IF;
+  if not found then
+    raise exception using
+      errcode = 'P0001',
+      message = 'Product not found';
+  end if;
 
-    v_new_stock := v_previous_stock + p_change;
+  select exists (
+    select 1
+    from public.product_variants pv
+    where pv.product_id = p_product_id
+  )
+  into v_has_variants;
 
-    UPDATE public.products AS p
-    SET stock_quantity = v_new_stock,
-        updated_at = pg_catalog.now()
-    WHERE p.id = p_product_id;
+  if p_variant_id is null then
 
-    INSERT INTO public.inventory_movements (
-        product_id,
-        change,
-        previous_stock,
-        new_stock,
-        reason,
-        created_by
-    )
-    VALUES (
-        p_product_id,
-        p_change,
-        v_previous_stock,
-        v_new_stock,
-        v_reason,
-        v_admin_id
-    )
-    RETURNING id INTO v_movement_id;
+    if v_has_variants then
+      raise exception using
+        errcode = 'P0001',
+        message = 'This product uses variant-level inventory';
+    end if;
 
-    RETURN QUERY
-    SELECT
-        p_product_id,
-        v_previous_stock,
-        p_change,
-        v_new_stock,
-        v_movement_id;
-END;
+    select p.stock_quantity
+    into v_previous_quantity
+    from public.products p
+    where p.id = p_product_id;
+
+    v_new_quantity := v_previous_quantity + p_change;
+
+    if v_new_quantity < 0 then
+      raise exception using
+        errcode = 'P0001',
+        message = 'Stock cannot become negative';
+    end if;
+
+    update public.products
+    set
+      stock_quantity = v_new_quantity,
+      updated_at = now()
+    where id = p_product_id;
+
+  else
+
+    if not v_has_variants then
+      raise exception using
+        errcode = 'P0001',
+        message = 'Product does not use variant-level inventory';
+    end if;
+
+    select pv.stock_quantity
+    into v_previous_quantity
+    from public.product_variants pv
+    where pv.id = p_variant_id
+      and pv.product_id = p_product_id
+    for update;
+
+    if not found then
+      raise exception using
+        errcode = 'P0001',
+        message = 'Variant not found for this product';
+    end if;
+
+    v_new_quantity := v_previous_quantity + p_change;
+
+    if v_new_quantity < 0 then
+      raise exception using
+        errcode = 'P0001',
+        message = 'Stock cannot become negative';
+    end if;
+
+    update public.product_variants
+    set
+      stock_quantity = v_new_quantity,
+      updated_at = now()
+    where id = p_variant_id
+      and product_id = p_product_id;
+
+  end if;
+
+  insert into public.inventory_movements (
+    product_id,
+    variant_id,
+    quantity_change,
+    previous_quantity,
+    new_quantity,
+    reason,
+    created_by
+  )
+  values (
+    p_product_id,
+    p_variant_id,
+    p_change,
+    v_previous_quantity,
+    v_new_quantity,
+    btrim(p_reason),
+    v_user_id
+  )
+  returning id into v_movement_id;
+
+  return query
+  select
+    p_product_id,
+    p_variant_id,
+    p_change,
+    v_previous_quantity,
+    v_new_quantity,
+    v_movement_id;
+end;
 $$;
 
-REVOKE ALL ON FUNCTION public.adjust_product_inventory(
-    UUID, INTEGER, TEXT
-) FROM PUBLIC;
+revoke all on function public.adjust_product_inventory(uuid, uuid, integer, text)
+from public;
 
-GRANT EXECUTE ON FUNCTION public.adjust_product_inventory(
-    UUID, INTEGER, TEXT
-) TO authenticated;
+grant execute on function public.adjust_product_inventory(uuid, uuid, integer, text)
+to authenticated;

@@ -1,124 +1,139 @@
 
+import { requireAdminPermission } from "../_shared/adminAuth.ts";
 import {
   errorResponse,
   handleOptions,
-  internalServerError,
   jsonResponse,
   methodNotAllowed,
 } from "../_shared/http.ts";
-
-import { requireAdminPermission } from "../_shared/adminAuth.ts";
 import { createUserSupabaseClient } from "../_shared/supabase.ts";
 import { readUuid } from "../_shared/validation.ts";
 
 Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") {
-    return handleOptions(request);
-  }
+  if (request.method === "OPTIONS") return handleOptions(request);
 
   if (request.method !== "GET") {
-    return methodNotAllowed(request, ["GET", "OPTIONS"]);
-  }
-
-  const authorization = await requireAdminPermission(
-    request,
-    "inventory:read",
-  );
-
-  if (!authorization.success) {
-    return errorResponse(
-      request,
-      authorization.code,
-      authorization.message,
-      authorization.status,
-    );
-  }
-
-  const url = new URL(request.url);
-  const productId = readUuid(
-    url.searchParams.get("product_id"),
-    "Product ID",
-  );
-
-  if (!productId.success) {
-    return errorResponse(
-      request,
-      "INVALID_PRODUCT_ID",
-      productId.errors.join(" "),
-      400,
-    );
+    return methodNotAllowed(["GET"]);
   }
 
   try {
+    const access = await requireAdminPermission(
+      request,
+      "inventory:read",
+    );
+
+    if (!access.authorized) {
+      return errorResponse("Inventory permission denied", 403);
+    }
+
+    const url = new URL(request.url);
+    const productId = readUuid(
+      url.searchParams.get("product_id"),
+      "product_id",
+    );
+
     const supabase = createUserSupabaseClient(request);
 
     const { data: product, error: productError } = await supabase
       .from("products")
-      .select(
-        "id, name, sku, category_id, stock_quantity, status, updated_at",
-      )
-      .eq("id", productId.data)
+      .select(`
+        id,
+        name,
+        sku,
+        category_id,
+        stock_quantity,
+        low_stock_threshold,
+        product_status,
+        updated_at
+      `)
+      .eq("id", productId)
       .maybeSingle();
 
     if (productError) {
-      return internalServerError(request);
+      console.error("Inventory product query failed:", productError.code);
+      return errorResponse("Unable to load inventory details", 500);
     }
 
     if (!product) {
-      return errorResponse(
-        request,
-        "PRODUCT_NOT_FOUND",
-        "The requested product was not found.",
-        404,
-      );
+      return errorResponse("Product not found", 404);
     }
 
-    const { data: movements, error: movementError } = await supabase
+    const { data: variants, error: variantsError } = await supabase
+      .from("product_variants")
+      .select(`
+        id,
+        variant_name,
+        variant_value,
+        sku,
+        stock_quantity,
+        is_active,
+        updated_at
+      `)
+      .eq("product_id", productId)
+      .order("created_at", { ascending: true });
+
+    if (variantsError) {
+      console.error("Inventory variants query failed:", variantsError.code);
+      return errorResponse("Unable to load variant inventory", 500);
+    }
+
+    const hasVariants = (variants ?? []).length > 0;
+
+    const variantStock = (variants ?? [])
+      .filter((variant) => variant.is_active)
+      .reduce((total, variant) => total + variant.stock_quantity, 0);
+
+    const managedStock = hasVariants
+      ? variantStock
+      : product.stock_quantity;
+
+    const threshold = product.low_stock_threshold ?? 5;
+
+    const stockStatus =
+      managedStock === 0
+        ? "out-of-stock"
+        : managedStock <= threshold
+        ? "low-stock"
+        : "in-stock";
+
+    const { data: movements, error: movementsError } = await supabase
       .from("inventory_movements")
-      .select(
-        "id, change, previous_stock, new_stock, reason, created_by, created_at",
-      )
-      .eq("product_id", product.id)
+      .select(`
+        id,
+        variant_id,
+        quantity_change,
+        previous_quantity,
+        new_quantity,
+        reason,
+        created_by,
+        created_at
+      `)
+      .eq("product_id", productId)
       .order("created_at", { ascending: false })
       .limit(10);
 
-    if (movementError) {
-      return internalServerError(request);
+    if (movementsError) {
+      console.error("Inventory movements query failed:", movementsError.code);
+      return errorResponse("Unable to load movement history", 500);
     }
 
-    const stock = product.stock_quantity;
-
-    return jsonResponse(
-      request,
-      {
-        inventory: {
-          productId: product.id,
-          productName: product.name,
-          sku: product.sku,
-          categoryId: product.category_id,
-          stockQuantity: stock,
-          stockStatus:
-            stock === 0
-              ? "out-of-stock"
-              : stock <= 5
-                ? "low-stock"
-                : "in-stock",
-          productStatus: product.status,
-          updatedAt: product.updated_at,
-        },
-        recentMovements: (movements ?? []).map((movement) => ({
-          id: movement.id,
-          change: movement.change,
-          previousStock: movement.previous_stock,
-          newStock: movement.new_stock,
-          reason: movement.reason,
-          createdBy: movement.created_by,
-          createdAt: movement.created_at,
-        })),
+    return jsonResponse({
+      success: true,
+      product: {
+        ...product,
+        hasVariants,
+        managedStock,
+        stockStatus,
+        variants: variants ?? [],
       },
-      "Inventory details retrieved successfully.",
+      recentMovements: movements ?? [],
+    });
+  } catch (error) {
+    console.error("Inventory details request failed:", error);
+
+    return errorResponse(
+      error instanceof Error ? error.message : "Internal server error",
+      400,
     );
-  } catch {
-    return internalServerError(request);
   }
 });

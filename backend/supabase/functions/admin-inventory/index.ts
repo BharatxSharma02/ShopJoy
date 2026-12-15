@@ -1,153 +1,161 @@
 
+import { requireAdminPermission } from "../_shared/adminAuth.ts";
 import {
   errorResponse,
   handleOptions,
-  internalServerError,
   jsonResponse,
   methodNotAllowed,
 } from "../_shared/http.ts";
-
-import { requireAdminPermission } from "../_shared/adminAuth.ts";
 import { createUserSupabaseClient } from "../_shared/supabase.ts";
-import { validatePagination } from "../_shared/validation.ts";
+import {
+  validatePagination,
+} from "../_shared/validation.ts";
 
 Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") {
-    return handleOptions(request);
-  }
+  if (request.method === "OPTIONS") return handleOptions(request);
 
   if (request.method !== "GET") {
-    return methodNotAllowed(request, ["GET", "OPTIONS"]);
-  }
-
-  const authorization = await requireAdminPermission(
-    request,
-    "inventory:read",
-  );
-
-  if (!authorization.success) {
-    return errorResponse(
-      request,
-      authorization.code,
-      authorization.message,
-      authorization.status,
-    );
-  }
-
-  const url = new URL(request.url);
-
-  const pagination = validatePagination(
-    url.searchParams.get("page"),
-    url.searchParams.get("limit"),
-    50,
-    100,
-  );
-
-  if (!pagination.success) {
-    return errorResponse(
-      request,
-      "INVALID_PAGINATION",
-      pagination.errors.join(" "),
-      400,
-    );
-  }
-
-  const search = (url.searchParams.get("search") ?? "").trim();
-  const stockFilter = url.searchParams.get("stock");
-
-  if (search.length > 100) {
-    return errorResponse(
-      request,
-      "SEARCH_TOO_LONG",
-      "Search text must be 100 characters or fewer.",
-      400,
-    );
-  }
-
-  if (
-    stockFilter !== null &&
-    !["all", "in-stock", "low-stock", "out-of-stock"].includes(stockFilter)
-  ) {
-    return errorResponse(
-      request,
-      "INVALID_STOCK_FILTER",
-      "Invalid stock filter.",
-      400,
-    );
+    return methodNotAllowed(["GET"]);
   }
 
   try {
+    const access = await requireAdminPermission(
+      request,
+      "inventory:read",
+    );
+
+    if (!access.authorized) {
+      return errorResponse("Inventory permission denied", 403);
+    }
+
+    const url = new URL(request.url);
+
+    const pagination = validatePagination(
+      url.searchParams.get("page"),
+      url.searchParams.get("limit"),
+      50,
+      100,
+    );
+
+    const search = (url.searchParams.get("search") ?? "").trim();
+    const status = url.searchParams.get("status");
+
+    const allowedStatuses = [
+      "in-stock",
+      "low-stock",
+      "out-of-stock",
+    ];
+
+    if (status && !allowedStatuses.includes(status)) {
+      return errorResponse("Invalid inventory status filter", 400);
+    }
+
+    if (search.length > 100) {
+      return errorResponse("Search query is too long", 400);
+    }
+
     const supabase = createUserSupabaseClient(request);
 
     let query = supabase
       .from("products")
-      .select(
-        "id, category_id, name, sku, stock_quantity, status, updated_at",
-        { count: "exact" },
-      )
-      .neq("status", "archived");
+      .select(`
+        id,
+        name,
+        sku,
+        category_id,
+        stock_quantity,
+        low_stock_threshold,
+        product_status,
+        updated_at,
+        product_variants(
+          id,
+          stock_quantity,
+          is_active
+        )
+      `, { count: "exact" })
+      .neq("product_status", "archived");
 
     if (search) {
-      const safeSearch = search.replace(/[,%_()]/g, "");
-
-      if (safeSearch) {
-        query = query.ilike("name", `%${safeSearch}%`);
-      }
+      query = query.ilike("name", `%${search}%`);
     }
-
-    if (stockFilter === "out-of-stock") {
-      query = query.eq("stock_quantity", 0);
-    } else if (stockFilter === "in-stock") {
-      query = query.gt("stock_quantity", 5);
-    } else if (stockFilter === "low-stock") {
-      query = query.gt("stock_quantity", 0).lte("stock_quantity", 5);
-    }
-
-    const from =
-      (pagination.data.page - 1) * pagination.data.limit;
-
-    const to = from + pagination.data.limit - 1;
 
     const { data, error, count } = await query
-      .order("stock_quantity", { ascending: true })
-      .range(from, to);
+      .order("updated_at", { ascending: false });
 
     if (error) {
-      return internalServerError(request);
+      console.error("Inventory list query failed:", error.code);
+      return errorResponse("Unable to load inventory", 500);
     }
 
-    const products = (data ?? []).map((product) => ({
-      id: product.id,
-      categoryId: product.category_id,
-      name: product.name,
-      sku: product.sku,
-      stockQuantity: product.stock_quantity,
-      status: product.status,
-      stockStatus:
-        product.stock_quantity === 0
-          ? "out-of-stock"
-          : product.stock_quantity <= 5
-            ? "low-stock"
-            : "in-stock",
-      updatedAt: product.updated_at,
-    }));
+    const products = (data ?? []).map((product) => {
+      const variants = product.product_variants ?? [];
+      const hasVariants = variants.length > 0;
 
-    return jsonResponse(
-      request,
-      {
-        products,
-        pagination: {
-          page: pagination.data.page,
-          limit: pagination.data.limit,
-          total: count ?? 0,
-          totalPages: Math.ceil(
-            (count ?? 0) / pagination.data.limit,
-          ),
-        },
-      },
-      "Inventory retrieved successfully.",
+      const activeVariants = variants.filter(
+        (variant) => variant.is_active,
+      );
+
+      const managedStock = hasVariants
+        ? activeVariants.reduce(
+          (total, variant) => total + variant.stock_quantity,
+          0,
+        )
+        : product.stock_quantity;
+
+      const threshold = product.low_stock_threshold ?? 5;
+
+      const stockStatus =
+        managedStock === 0
+          ? "out-of-stock"
+          : managedStock <= threshold
+          ? "low-stock"
+          : "in-stock";
+
+      return {
+        id: product.id,
+        name: product.name,
+        sku: product.sku,
+        categoryId: product.category_id,
+        productStatus: product.product_status,
+        hasVariants,
+        managedStock,
+        stockStatus,
+        lowStockThreshold: threshold,
+        variantCount: variants.length,
+        activeVariantCount: activeVariants.length,
+        updatedAt: product.updated_at,
+      };
+    });
+
+    const filteredProducts = status
+      ? products.filter((product) => product.stockStatus === status)
+      : products;
+
+    const from = (pagination.page - 1) * pagination.limit;
+    const paginatedProducts = filteredProducts.slice(
+      from,
+      from + pagination.limit,
     );
-  } catch {
-    return internalServerError(request);
+
+    return jsonResponse({
+      success: true,
+      products: paginatedProducts,
+      pagination: {
+        page: pagination.page,
+        limit: pagination.limit,
+        total: filteredProducts.length,
+        totalPages: Math.ceil(
+          filteredProducts.length / pagination.limit,
+        ),
+      },
+      databaseCount: count ?? 0,
+    });
+  } catch (error) {
+    console.error("Inventory list request failed:", error);
+
+    return errorResponse(
+      error instanceof Error ? error.message : "Internal server error",
+      400,
+    );
   }
 });

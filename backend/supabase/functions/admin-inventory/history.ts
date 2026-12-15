@@ -1,13 +1,11 @@
 
+import { requireAdminPermission } from "../_shared/adminAuth.ts";
 import {
   errorResponse,
   handleOptions,
-  internalServerError,
   jsonResponse,
   methodNotAllowed,
 } from "../_shared/http.ts";
-
-import { requireAdminPermission } from "../_shared/adminAuth.ts";
 import { createUserSupabaseClient } from "../_shared/supabase.ts";
 import {
   readUuid,
@@ -15,71 +13,60 @@ import {
 } from "../_shared/validation.ts";
 
 Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") {
-    return handleOptions(request);
-  }
+  if (request.method === "OPTIONS") return handleOptions(request);
 
   if (request.method !== "GET") {
-    return methodNotAllowed(request, ["GET", "OPTIONS"]);
-  }
-
-  const authorization = await requireAdminPermission(
-    request,
-    "inventory:read",
-  );
-
-  if (!authorization.success) {
-    return errorResponse(
-      request,
-      authorization.code,
-      authorization.message,
-      authorization.status,
-    );
-  }
-
-  const url = new URL(request.url);
-
-  const pagination = validatePagination(
-    url.searchParams.get("page"),
-    url.searchParams.get("limit"),
-    50,
-    100,
-  );
-
-  if (!pagination.success) {
-    return errorResponse(
-      request,
-      "INVALID_PAGINATION",
-      pagination.errors.join(" "),
-      400,
-    );
-  }
-
-  const productIdParam = url.searchParams.get("product_id");
-  let productId: string | null = null;
-
-  if (productIdParam) {
-    const result = readUuid(productIdParam, "Product ID");
-
-    if (!result.success) {
-      return errorResponse(
-        request,
-        "INVALID_PRODUCT_ID",
-        result.errors.join(" "),
-        400,
-      );
-    }
-
-    productId = result.data;
+    return methodNotAllowed(["GET"]);
   }
 
   try {
+    const access = await requireAdminPermission(
+      request,
+      "inventory:read",
+    );
+
+    if (!access.authorized) {
+      return errorResponse("Inventory permission denied", 403);
+    }
+
+    const url = new URL(request.url);
+    const pagination = validatePagination(
+      url.searchParams.get("page"),
+      url.searchParams.get("limit"),
+      50,
+      100,
+    );
+
+    const productIdParam = url.searchParams.get("product_id");
+    const variantIdParam = url.searchParams.get("variant_id");
+
+    const productId = productIdParam
+      ? readUuid(productIdParam, "product_id")
+      : null;
+
+    const variantId = variantIdParam
+      ? readUuid(variantIdParam, "variant_id")
+      : null;
+
     const supabase = createUserSupabaseClient(request);
 
     let query = supabase
       .from("inventory_movements")
       .select(
-        "id, product_id, change, previous_stock, new_stock, reason, created_by, created_at",
+        `
+          id,
+          product_id,
+          variant_id,
+          quantity_change,
+          previous_quantity,
+          new_quantity,
+          reason,
+          reference_id,
+          created_by,
+          created_at,
+          products!inner(name, sku),
+          product_variants(variant_name, variant_value, sku)
+        `,
         { count: "exact" },
       );
 
@@ -87,46 +74,38 @@ Deno.serve(async (request: Request) => {
       query = query.eq("product_id", productId);
     }
 
-    const from =
-      (pagination.data.page - 1) * pagination.data.limit;
+    if (variantId) {
+      query = query.eq("variant_id", variantId);
+    }
 
-    const to = from + pagination.data.limit - 1;
+    const from = (pagination.page - 1) * pagination.limit;
+    const to = from + pagination.limit - 1;
 
     const { data, error, count } = await query
       .order("created_at", { ascending: false })
       .range(from, to);
 
     if (error) {
-      return internalServerError(request);
+      console.error("Inventory history query failed:", error.code);
+      return errorResponse("Unable to load inventory history", 500);
     }
 
-    const movements = (data ?? []).map((movement) => ({
-      id: movement.id,
-      productId: movement.product_id,
-      change: movement.change,
-      previousStock: movement.previous_stock,
-      newStock: movement.new_stock,
-      reason: movement.reason,
-      createdBy: movement.created_by,
-      createdAt: movement.created_at,
-    }));
-
-    return jsonResponse(
-      request,
-      {
-        movements,
-        pagination: {
-          page: pagination.data.page,
-          limit: pagination.data.limit,
-          total: count ?? 0,
-          totalPages: Math.ceil(
-            (count ?? 0) / pagination.data.limit,
-          ),
-        },
+    return jsonResponse({
+      success: true,
+      movements: data ?? [],
+      pagination: {
+        page: pagination.page,
+        limit: pagination.limit,
+        total: count ?? 0,
+        totalPages: Math.ceil((count ?? 0) / pagination.limit),
       },
-      "Inventory movement history retrieved successfully.",
+    });
+  } catch (error) {
+    console.error("Inventory history request failed:", error);
+
+    return errorResponse(
+      error instanceof Error ? error.message : "Internal server error",
+      400,
     );
-  } catch {
-    return internalServerError(request);
   }
 });
