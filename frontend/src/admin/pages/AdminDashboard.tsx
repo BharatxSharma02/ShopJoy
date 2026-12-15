@@ -7,6 +7,7 @@ import OrdersPage from "./OrdersPage";
 import CustomersPage from "./CustomersPage";
 import SettingsPage from "./SettingsPage";
 import PromotionsPage from "./PromotionsPage";
+import ContentPage from "./ContentPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -17,7 +18,8 @@ type AdminSection =
   | "orders"
   | "customers"
   | "promotions"
-  | "settings";
+  | "settings"
+  | "content";
 
 const navigation: { id: AdminSection; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "◈" },
@@ -27,6 +29,7 @@ const navigation: { id: AdminSection; label: string; icon: string }[] = [
   { id: "orders", label: "Orders", icon: "▧" },
   { id: "customers", label: "Customers", icon: "◎" },
   { id: "promotions", label: "Promotions", icon: "✦" },
+  { id: "content", label: "Content & Banners", icon: "▧" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -38,6 +41,7 @@ const descriptions: Record<AdminSection, string> = {
   orders: "Review and manage customer orders.",
   customers: "Manage customer relationships and records.",
   promotions: "Create and manage discount campaigns.",
+  content: "Manage homepage banners, announcements and featured content.",
   settings: "Configure your store identity and preferences.",
 };
 
@@ -131,6 +135,8 @@ export default function AdminDashboard() {
             <CustomersPage />
           ) : activeSection === "promotions" ? (
             <PromotionsPage />
+          ) : activeSection === "content" ? (
+            <ContentPage />
           ) : activeSection === "settings" ? (
             <SettingsPage />
           ) : activeSection === "overview" ? (
