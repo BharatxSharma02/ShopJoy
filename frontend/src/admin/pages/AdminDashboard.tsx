@@ -4,6 +4,7 @@ import ProductsPage from "./ProductsPage";
 import CategoriesPage from "./CategoriesPage";
 import InventoryPage from "./InventoryPage";
 import OrdersPage from "./OrdersPage";
+import CustomersPage from "./CustomersPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -31,7 +32,7 @@ const descriptions: Record<AdminSection, string> = {
   categories: "Organise your shopping collections.",
   inventory: "Monitor product stock levels.",
   orders: "Review and manage customer orders.",
-  customers: "Customer management workspace.",
+  customers: "Manage customer relationships and records.",
   settings: "Store configuration and preferences.",
 };
 
@@ -121,6 +122,8 @@ export default function AdminDashboard() {
             <InventoryPage />
           ) : activeSection === "orders" ? (
             <OrdersPage />
+          ) : activeSection === "customers" ? (
+            <CustomersPage />
           ) : activeSection === "overview" ? (
             <>
               <div className="admin-welcome">
