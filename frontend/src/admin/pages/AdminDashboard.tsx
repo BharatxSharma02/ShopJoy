@@ -3,6 +3,7 @@ import { useState } from "react";
 import ProductsPage from "./ProductsPage";
 import CategoriesPage from "./CategoriesPage";
 import InventoryPage from "./InventoryPage";
+import OrdersPage from "./OrdersPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -118,6 +119,8 @@ export default function AdminDashboard() {
             <CategoriesPage />
           ) : activeSection === "inventory" ? (
             <InventoryPage />
+          ) : activeSection === "orders" ? (
+            <OrdersPage />
           ) : activeSection === "overview" ? (
             <>
               <div className="admin-welcome">
