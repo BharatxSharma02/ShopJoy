@@ -8,6 +8,7 @@ import CustomersPage from "./CustomersPage";
 import SettingsPage from "./SettingsPage";
 import PromotionsPage from "./PromotionsPage";
 import ContentPage from "./ContentPage";
+import AnalyticsPage from "./AnalyticsPage";
 import "./AdminDashboard.css";
 
 type AdminSection =
@@ -19,17 +20,19 @@ type AdminSection =
   | "customers"
   | "promotions"
   | "settings"
-  | "content";
+  | "content"
+  | "analytics";
 
 const navigation: { id: AdminSection; label: string; icon: string }[] = [
-  { id: "overview", label: "Overview", icon: "◈" },
+  { id: "overview", label: "Overview", icon: "⌂" },
   { id: "products", label: "Products", icon: "▣" },
   { id: "categories", label: "Categories", icon: "▤" },
-  { id: "inventory", label: "Inventory", icon: "◷" },
+  { id: "inventory", label: "Inventory", icon: "◈" },
   { id: "orders", label: "Orders", icon: "▧" },
-  { id: "customers", label: "Customers", icon: "◎" },
+  { id: "customers", label: "Customers", icon: "♙" },
   { id: "promotions", label: "Promotions", icon: "✦" },
   { id: "content", label: "Content & Banners", icon: "▧" },
+  { id: "analytics", label: "Analytics & Reports", icon: "▥" },
   { id: "settings", label: "Settings", icon: "⚙" },
 ];
 
@@ -42,6 +45,7 @@ const descriptions: Record<AdminSection, string> = {
   customers: "Manage customer relationships and records.",
   promotions: "Create and manage discount campaigns.",
   content: "Manage homepage banners, announcements and featured content.",
+  analytics: "Understand store performance and business insights.",
   settings: "Configure your store identity and preferences.",
 };
 
@@ -137,6 +141,8 @@ export default function AdminDashboard() {
             <PromotionsPage />
           ) : activeSection === "content" ? (
             <ContentPage />
+          ) : activeSection === "analytics" ? (
+            <AnalyticsPage />
           ) : activeSection === "settings" ? (
             <SettingsPage />
           ) : activeSection === "overview" ? (
