@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { categories, products } from "./data/products";
 import type { Product } from "./data/products";
 import ProductDetails from "./ProductDetails";
@@ -10,6 +10,10 @@ import { usePersistentWishlist } from "./usePersistentWishlist";
 import MuseumEntrance from "./MuseumEntrance";
 import MuseumDiscovery from "./MuseumDiscovery";
 import type { MuseumCategory } from "./MuseumDiscovery";
+import CategoryJourney from "./CategoryJourney";
+import ProductSort from "./ProductSort";
+import type { ProductSortOption } from "./ProductSort";
+import { sortProducts } from "./productSorting";
 
 import "./theme.css";
 import "./App.css";
@@ -19,26 +23,47 @@ import "./MuseumExperience.css";
 function App() {
   const [activeCategory, setActiveCategory] = useState("All Finds");
   const [search, setSearch] = useState("");
+  const [sortOption, setSortOption] =
+    useState<ProductSortOption>("featured");
+  const [selectedCategoryId, setSelectedCategoryId] =
+    useState<string | null>(null);
+
   const [cart, setCart] = usePersistentCart();
   const [wishlist, setWishlist] = usePersistentWishlist();
+
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] =
+    useState<Product | null>(null);
 
   const visibleProducts = useMemo(() => {
-    return products.filter((product) => {
+    const filteredProducts = products.filter((product) => {
       const matchesCategory =
         activeCategory === "All Finds" ||
         product.category === activeCategory;
 
+      const searchTerm = search.trim().toLowerCase();
+
       const matchesSearch =
-        product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.category.toLowerCase().includes(search.toLowerCase());
+        product.name.toLowerCase().includes(searchTerm) ||
+        product.category.toLowerCase().includes(searchTerm) ||
+        product.description.toLowerCase().includes(searchTerm);
 
       return matchesCategory && matchesSearch;
     });
-  }, [activeCategory, search]);
+
+    return sortProducts(filteredProducts, sortOption);
+  }, [activeCategory, search, sortOption]);
+
+  useEffect(() => {
+    if (selectedCategoryId) {
+      document.querySelector(".category-journey")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [selectedCategoryId]);
 
   const addToCart = (id: number) => {
     const product = products.find((item) => item.id === id);
@@ -52,6 +77,7 @@ function App() {
     setCart((current) => {
       const index = current.indexOf(id);
       if (index === -1) return current;
+
       return current.filter((_, itemIndex) => itemIndex !== index);
     });
   };
@@ -82,10 +108,16 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const exploreMuseumCategory = (_category: MuseumCategory) => {
+  const exploreMuseumCategory = (category: MuseumCategory) => {
     setActiveCategory("All Finds");
     setSearch("");
-    document.getElementById("popular")?.scrollIntoView({
+    setSelectedCategoryId(category.id);
+  };
+
+  const closeCategoryJourney = () => {
+    setSelectedCategoryId(null);
+
+    document.getElementById("museum-discovery")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
@@ -113,10 +145,18 @@ function App() {
         </button>
 
         <nav className={menuOpen ? "main-nav nav-open" : "main-nav"}>
-          <a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a>
-          <a href="#museum-discovery" onClick={() => setMenuOpen(false)}>Collections</a>
-          <a href="#popular" onClick={() => setMenuOpen(false)}>Best Sellers</a>
-          <a href="#story" onClick={() => setMenuOpen(false)}>Our Story</a>
+          <a href="#discover" onClick={() => setMenuOpen(false)}>
+            Discover
+          </a>
+          <a href="#museum-discovery" onClick={() => setMenuOpen(false)}>
+            Collections
+          </a>
+          <a href="#popular" onClick={() => setMenuOpen(false)}>
+            Best Sellers
+          </a>
+          <a href="#story" onClick={() => setMenuOpen(false)}>
+            Our Story
+          </a>
         </nav>
 
         <div className="header-actions">
@@ -161,9 +201,11 @@ function App() {
           <div id="discover">
             <MuseumEntrance
               onExplore={() => {
-                document.getElementById("museum-discovery")?.scrollIntoView({
-                  behavior: "smooth",
-                });
+                document
+                  .getElementById("museum-discovery")
+                  ?.scrollIntoView({
+                    behavior: "smooth",
+                  });
               }}
             />
           </div>
@@ -176,6 +218,13 @@ function App() {
           </section>
 
           <MuseumDiscovery onSelectCategory={exploreMuseumCategory} />
+
+          {selectedCategoryId && (
+            <CategoryJourney
+              categoryId={selectedCategoryId}
+              onClose={closeCategoryJourney}
+            />
+          )}
 
           <section className="category-section" id="categories">
             <div className="section-heading">
@@ -211,10 +260,16 @@ function App() {
                 <span className="eyebrow">THE SHOPJOY SELECTION</span>
                 <h2>Today's little <em>obsessions.</em></h2>
               </div>
+
               <span className="product-count">
                 {visibleProducts.length.toString().padStart(2, "0")} FINDS
               </span>
             </div>
+
+            <ProductSort
+              value={sortOption}
+              onChange={setSortOption}
+            />
 
             <div className="product-grid">
               {visibleProducts.map((product) => (
@@ -272,13 +327,21 @@ function App() {
                       if (event.key === "Enter") openProduct(product);
                     }}
                   >
-                    <span className="product-category">{product.category}</span>
+                    <span className="product-category">
+                      {product.category}
+                    </span>
                     <h3>{product.name}</h3>
                     <div className="product-price">
-                      <strong>₹{product.price.toLocaleString("en-IN")}</strong>
-                      <del>₹{product.oldPrice.toLocaleString("en-IN")}</del>
+                      <strong>
+                        ₹{product.price.toLocaleString("en-IN")}
+                      </strong>
+                      <del>
+                        ₹{product.oldPrice.toLocaleString("en-IN")}
+                      </del>
                     </div>
-                    <span className="view-product-link">View details ↗</span>
+                    <span className="view-product-link">
+                      View details ↗
+                    </span>
                   </div>
                 </article>
               ))}
@@ -288,11 +351,15 @@ function App() {
               <div className="empty-results">
                 <span>✦</span>
                 <h3>No finds just yet.</h3>
-                <p>Try another search or explore all categories.</p>
+                <p>
+                  We're preparing genuine discoveries for this collection.
+                  Try another search or explore all categories.
+                </p>
                 <button
                   onClick={() => {
                     setSearch("");
                     setActiveCategory("All Finds");
+                    setSortOption("featured");
                   }}
                 >
                   Show all finds
