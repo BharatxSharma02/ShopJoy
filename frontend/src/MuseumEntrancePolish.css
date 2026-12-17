@@ -1,0 +1,257 @@
+
+/* SHOPJOY — MUSEUM ENTRANCE CINEMATIC POLISH */
+
+.shopjoy .museum-entrance {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 76% 42%, rgba(184, 126, 69, 0.2), transparent 38%),
+    linear-gradient(115deg, #251811 0%, #493024 48%, #261912 100%);
+  color: #f4e7d4;
+}
+
+.shopjoy .museum-entrance::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(30, 19, 13, 0.88), rgba(30, 19, 13, 0.2) 75%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 79px,
+      rgba(230, 198, 151, 0.035) 80px
+    );
+  content: "";
+  pointer-events: none;
+}
+
+.shopjoy .museum-entrance .museum-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shopjoy .museum-entrance .museum-glow {
+  filter: blur(65px);
+  opacity: 0.65;
+}
+
+.shopjoy .museum-entrance .museum-glow-one {
+  background: rgba(190, 125, 64, 0.25);
+}
+
+.shopjoy .museum-entrance .museum-glow-two {
+  background: rgba(235, 194, 130, 0.16);
+}
+
+.shopjoy .museum-entrance .museum-grain {
+  opacity: 0.13;
+}
+
+.shopjoy .museum-entrance .museum-floor-grid {
+  opacity: 0.2;
+  transform: perspective(700px) rotateX(62deg) scale(1.5);
+  transform-origin: center bottom;
+}
+
+.shopjoy .museum-entrance .museum-topline,
+.shopjoy .museum-entrance .museum-bottomline {
+  position: relative;
+  z-index: 2;
+  color: #d8bd96;
+  letter-spacing: 2px;
+}
+
+.shopjoy .museum-entrance .museum-edition,
+.shopjoy .museum-entrance .museum-edition-number {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.shopjoy .museum-entrance .museum-kicker {
+  color: #d9b47d;
+  letter-spacing: 3px;
+}
+
+.shopjoy .museum-entrance .museum-kicker-line {
+  background: #d9b47d;
+}
+
+.shopjoy .museum-entrance .museum-copy h1 {
+  color: #f5e8d6;
+  text-shadow: 0 8px 35px rgba(0, 0, 0, 0.22);
+}
+
+.shopjoy .museum-entrance .museum-copy h1 em {
+  color: #d9b47d;
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.shopjoy .museum-entrance .museum-description {
+  max-width: 470px;
+  color: #d5c2ac;
+  line-height: 1.9;
+}
+
+.shopjoy .museum-entrance .museum-explore-button {
+  min-height: 54px;
+  padding: 0 23px;
+  color: #302016;
+  background: linear-gradient(135deg, #f0d7ad, #c69a60);
+  border: 1px solid rgba(255, 239, 211, 0.6);
+  border-radius: 2px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+
+.shopjoy .museum-entrance .museum-explore-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+}
+
+.shopjoy .museum-entrance .museum-button-arrow {
+  margin-left: 15px;
+  font-size: 18px;
+}
+
+.shopjoy .museum-entrance .museum-architecture {
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 30px 45px rgba(0, 0, 0, 0.35));
+  perspective: 1000px;
+}
+
+.shopjoy .museum-entrance .museum-portal-shadow {
+  background: linear-gradient(145deg, #17100c, #5d3e2b 48%, #21150f);
+  box-shadow:
+    0 0 0 1px rgba(238, 207, 159, 0.25),
+    0 25px 60px rgba(0, 0, 0, 0.4),
+    inset 0 0 35px rgba(0, 0, 0, 0.55);
+}
+
+.shopjoy .museum-entrance .museum-portal-outer {
+  background: linear-gradient(135deg, #c9a16b, #63452d 32%, #e4c18d 55%, #6f4b2d);
+  padding: 5px;
+  box-shadow: inset 0 0 18px rgba(255, 235, 199, 0.3);
+}
+
+.shopjoy .museum-entrance .museum-portal-gold {
+  background: linear-gradient(90deg, #513722, #e5c28c 48%, #74502e);
+  padding: 3px;
+}
+
+.shopjoy .museum-entrance .museum-portal-inner {
+  background: linear-gradient(180deg, #24170f, #0d0907);
+  box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.8);
+}
+
+.shopjoy .museum-entrance .museum-doorway {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgba(244, 194, 119, 0.42), transparent 52%),
+    linear-gradient(180deg, #65452b, #24170f 72%);
+}
+
+.shopjoy .museum-entrance .museum-door-light {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 221, 163, 0.52),
+    rgba(202, 140, 76, 0.12) 60%,
+    transparent
+  );
+  filter: blur(15px);
+}
+
+.shopjoy .museum-entrance .museum-door-left,
+.shopjoy .museum-entrance .museum-door-right {
+  background: linear-gradient(90deg, #21140d, #8d633c 45%, #332015);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+.shopjoy .museum-entrance .museum-door-center {
+  color: #f3d4a3;
+  border: 1px solid rgba(234, 194, 133, 0.45);
+  background: rgba(44, 27, 16, 0.72);
+  box-shadow: 0 0 25px rgba(229, 177, 103, 0.15);
+  letter-spacing: 5px;
+}
+
+.shopjoy .museum-entrance .museum-column {
+  background: linear-gradient(
+    90deg,
+    #251910,
+    #775537 22%,
+    #c09a6a 48%,
+    #5a3c26 78%,
+    #21160f
+  );
+  box-shadow:
+    inset 5px 0 10px rgba(255, 226, 182, 0.12),
+    inset -6px 0 12px rgba(0, 0, 0, 0.4),
+    12px 18px 35px rgba(0, 0, 0, 0.22);
+}
+
+.shopjoy .museum-entrance .museum-column-detail {
+  background: rgba(244, 215, 175, 0.22);
+}
+
+.shopjoy .museum-entrance .museum-capital {
+  background: linear-gradient(180deg, #e2c18f, #805a36 50%, #3a2719);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.shopjoy .museum-entrance .museum-platform {
+  background: linear-gradient(180deg, #9b754e, #3c291c 70%, #1e140e);
+  box-shadow:
+    0 15px 25px rgba(0, 0, 0, 0.3),
+    inset 0 1px rgba(255, 230, 191, 0.35);
+}
+
+.shopjoy .museum-entrance .museum-orbit {
+  border-color: rgba(226, 187, 127, 0.3);
+}
+
+.shopjoy .museum-entrance .museum-floating-label {
+  color: #e8c99c;
+  letter-spacing: 2px;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
+}
+
+.shopjoy .museum-entrance .museum-copy-footer {
+  color: #c8aa83;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 760px) {
+  .shopjoy .museum-entrance {
+    background:
+      radial-gradient(ellipse at 70% 65%, rgba(184, 126, 69, 0.2), transparent 45%),
+      linear-gradient(145deg, #251811, #493024 55%, #261912);
+  }
+
+  .shopjoy .museum-entrance .museum-description {
+    line-height: 1.75;
+  }
+
+  .shopjoy .museum-entrance .museum-explore-button {
+    min-height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopjoy .museum-entrance *,
+  .shopjoy .museum-entrance *::before,
+  .shopjoy .museum-entrance *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

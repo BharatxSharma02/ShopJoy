@@ -1,0 +1,98 @@
+
+/* SHOPJOY — PREMIUM PRODUCT DISCOVERY GALLERY */
+
+.shopjoy .product-grid {
+  gap: 26px;
+}
+
+.shopjoy .product-card {
+  position: relative;
+  overflow: hidden;
+  background: #f8f2e9;
+  border: 1px solid rgba(133, 96, 61, 0.18);
+  border-radius: 3px;
+  box-shadow: 0 8px 25px rgba(56, 37, 24, 0.07);
+  transition:
+    transform 350ms ease,
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+.shopjoy .product-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(183, 139, 84, 0.65);
+  box-shadow: 0 18px 38px rgba(56, 37, 24, 0.15);
+}
+
+.shopjoy .product-card img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(.2,.7,.2,1);
+}
+
+.shopjoy .product-card:hover img {
+  transform: scale(1.045);
+}
+
+.shopjoy .product-card h3,
+.shopjoy .product-card .product-name {
+  color: #38251a;
+  font-family: Georgia, serif;
+  font-weight: 600;
+}
+
+.shopjoy .product-card p {
+  color: #79624d;
+}
+
+.shopjoy .product-card .price,
+.shopjoy .product-card .product-price {
+  color: #85552e;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.shopjoy .product-card button {
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease;
+}
+
+.shopjoy .product-card button:hover {
+  transform: translateY(-2px);
+}
+
+.shopjoy .product-card button:focus-visible {
+  outline: 2px solid #b98c55;
+  outline-offset: 4px;
+}
+
+.shopjoy .product-grid button,
+.shopjoy .product-grid a {
+  cursor: pointer;
+}
+
+.shopjoy .product-section {
+  background: #eee4d6;
+}
+
+@media (max-width: 760px) {
+  .shopjoy .product-grid {
+    gap: 14px;
+  }
+
+  .shopjoy .product-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopjoy .product-card,
+  .shopjoy .product-card img,
+  .shopjoy .product-card button {
+    transition: none !important;
+  }
+}

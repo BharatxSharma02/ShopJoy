@@ -1,0 +1,107 @@
+
+/* SHOPJOY — PREMIUM BRAND STORYTELLING */
+
+.shopjoy .story-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(70px, 10vw, 140px) clamp(22px, 7vw, 100px);
+  color: #f4e7d4;
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(190, 139, 82, 0.18), transparent 42%),
+    linear-gradient(135deg, #2b1c14, #493125 55%, #24170f);
+}
+
+.shopjoy .story-section::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 55px 55px;
+  content: "";
+  pointer-events: none;
+}
+
+.shopjoy .story-section h2,
+.shopjoy .story-section h3 {
+  color: #f1dfc5;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
+
+.shopjoy .story-section p {
+  max-width: 680px;
+  color: #d6c3ad;
+  line-height: 1.95;
+}
+
+.shopjoy .story-section em {
+  color: #d8b47d;
+  font-family: Georgia, serif;
+}
+
+.shopjoy .story-section img {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+}
+
+.shopjoy .story-section a,
+.shopjoy .story-section button {
+  color: #e8c99c;
+  transition: color 220ms ease, transform 220ms ease;
+}
+
+.shopjoy .story-section a:hover,
+.shopjoy .story-section button:hover {
+  color: #fff0d8;
+}
+
+.shopjoy .story-section button {
+  cursor: pointer;
+}
+
+.shopjoy .story-section button:focus-visible,
+.shopjoy .story-section a:focus-visible {
+  outline: 2px solid #e8c99c;
+  outline-offset: 5px;
+}
+
+.shopjoy .story-section .story-image,
+.shopjoy .story-section .story-visual {
+  overflow: hidden;
+  border: 1px solid rgba(222, 183, 125, 0.35);
+  box-shadow: 0 25px 55px rgba(0, 0, 0, 0.24);
+}
+
+.shopjoy .story-section .story-image img,
+.shopjoy .story-section .story-visual img {
+  transition: transform 800ms ease;
+}
+
+.shopjoy .story-section .story-image:hover img,
+.shopjoy .story-section .story-visual:hover img {
+  transform: scale(1.04);
+}
+
+@media (max-width: 760px) {
+  .shopjoy .story-section {
+    padding: 68px 22px;
+  }
+
+  .shopjoy .story-section p {
+    line-height: 1.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopjoy .story-section *,
+  .shopjoy .story-section *::before,
+  .shopjoy .story-section *::after {
+    transition: none !important;
+  }
+}

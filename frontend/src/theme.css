@@ -1,0 +1,464 @@
+
+/* =========================================================
+   SHOPJOY — IMMERSIVE DESIGN SYSTEM
+   Creative Direction: The Global Museum of Discovery
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+/* -------------------------
+   1. BRAND COLOUR PALETTE
+-------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --sj-mocha: #654332;
+  --sj-mocha-deep: #40291F;
+  --sj-mocha-light: #89644C;
+
+  --sj-champagne: #D6B477;
+  --sj-champagne-light: #EBD6AA;
+  --sj-champagne-dark: #AD854B;
+
+  --sj-amber: #B65D2D;
+  --sj-amber-light: #D9874E;
+  --sj-amber-deep: #813B20;
+
+  --sj-espresso: #281A16;
+  --sj-espresso-soft: #38261F;
+
+  --sj-ivory: #F3EBDD;
+  --sj-ivory-soft: #FAF5ED;
+  --sj-sandstone: #D9C6AC;
+
+  --sj-white: #FFFFFF;
+  --sj-black: #17110E;
+
+  /* Backgrounds */
+
+  --sj-bg-main: var(--sj-ivory);
+  --sj-bg-soft: var(--sj-ivory-soft);
+  --sj-bg-dark: var(--sj-espresso);
+  --sj-bg-gallery: var(--sj-mocha-deep);
+
+  /* Text */
+
+  --sj-text-primary: var(--sj-espresso);
+  --sj-text-secondary: #78685C;
+  --sj-text-light: var(--sj-ivory);
+  --sj-text-gold: var(--sj-champagne);
+
+  /* Borders */
+
+  --sj-border: rgba(101, 67, 50, 0.16);
+  --sj-border-gold: rgba(214, 180, 119, 0.42);
+
+  /* -------------------------
+     2. TYPOGRAPHY
+  -------------------------- */
+
+  --sj-font-display: 'Playfair Display', Georgia, serif;
+  --sj-font-body: 'DM Sans', Arial, sans-serif;
+
+  --sj-heading-xl: clamp(3.2rem, 8vw, 7.5rem);
+  --sj-heading-lg: clamp(2.5rem, 5vw, 5rem);
+  --sj-heading-md: clamp(2rem, 3.5vw, 3.5rem);
+  --sj-heading-sm: clamp(1.4rem, 2vw, 2rem);
+
+  --sj-body-lg: 1.125rem;
+  --sj-body-md: 1rem;
+  --sj-body-sm: 0.875rem;
+
+  /* -------------------------
+     3. SPACING
+  -------------------------- */
+
+  --sj-space-1: 0.25rem;
+  --sj-space-2: 0.5rem;
+  --sj-space-3: 0.75rem;
+  --sj-space-4: 1rem;
+  --sj-space-5: 1.5rem;
+  --sj-space-6: 2rem;
+  --sj-space-7: 3rem;
+  --sj-space-8: 4rem;
+  --sj-space-9: 6rem;
+  --sj-space-10: 8rem;
+
+  --sj-page-padding: clamp(1.25rem, 5vw, 5rem);
+
+  /* -------------------------
+     4. RADIUS
+  -------------------------- */
+
+  --sj-radius-sm: 8px;
+  --sj-radius-md: 16px;
+  --sj-radius-lg: 26px;
+  --sj-radius-xl: 40px;
+  --sj-radius-pill: 999px;
+
+  /* -------------------------
+     5. DEPTH AND SHADOWS
+  -------------------------- */
+
+  --sj-shadow-soft:
+    0 12px 35px rgba(40, 26, 22, 0.08);
+
+  --sj-shadow-card:
+    0 20px 55px rgba(40, 26, 22, 0.13);
+
+  --sj-shadow-floating:
+    0 30px 80px rgba(40, 26, 22, 0.2);
+
+  --sj-shadow-gold:
+    0 0 35px rgba(214, 180, 119, 0.22);
+
+  --sj-shadow-ambient:
+    0 45px 100px rgba(40, 26, 22, 0.28);
+
+  /* -------------------------
+     6. 3D ENVIRONMENT
+  -------------------------- */
+
+  --sj-perspective: 1400px;
+  --sj-depth-near: 24px;
+  --sj-depth-mid: 55px;
+  --sj-depth-far: 100px;
+
+  --sj-transition-fast: 180ms ease;
+  --sj-transition-normal: 350ms ease;
+  --sj-transition-slow: 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* -------------------------
+     7. LAYOUT
+  -------------------------- */
+
+  --sj-container: 1600px;
+  --sj-header-height: 88px;
+  --sj-section-gap: clamp(4rem, 9vw, 9rem);
+
+  /* -------------------------
+     8. GRADIENTS
+  -------------------------- */
+
+  --sj-gradient-brand:
+    linear-gradient(
+      135deg,
+      var(--sj-mocha-deep),
+      var(--sj-mocha),
+      var(--sj-amber-deep)
+    );
+
+  --sj-gradient-gold:
+    linear-gradient(
+      135deg,
+      var(--sj-champagne-light),
+      var(--sj-champagne),
+      var(--sj-champagne-dark)
+    );
+
+  --sj-gradient-ambient:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(214, 180, 119, 0.2),
+      transparent 65%
+    );
+
+  --sj-gradient-dark:
+    linear-gradient(
+      145deg,
+      #281A16 0%,
+      #40291F 55%,
+      #654332 100%
+    );
+}
+
+/* -------------------------
+   9. GLOBAL RESET
+-------------------------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+  background: var(--sj-bg-main);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--sj-font-body);
+  font-size: var(--sj-body-md);
+  color: var(--sj-text-primary);
+  background: var(--sj-bg-main);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--sj-font-body);
+}
+
+button,
+input,
+textarea,
+select {
+  font-size: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--sj-amber);
+  outline-offset: 4px;
+}
+
+::selection {
+  color: var(--sj-espresso);
+  background: var(--sj-champagne);
+}
+
+/* -------------------------
+   10. TYPOGRAPHY BASE
+-------------------------- */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  font-family: var(--sj-font-display);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+p {
+  line-height: 1.75;
+}
+
+.sj-display {
+  font-family: var(--sj-font-display);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.sj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--sj-amber);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.sj-eyebrow::before {
+  content: "";
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* -------------------------
+   11. GLOBAL CONTAINERS
+-------------------------- */
+
+.sj-container {
+  width: min(
+    calc(100% - (var(--sj-page-padding) * 2)),
+    var(--sj-container)
+  );
+  margin-inline: auto;
+}
+
+.sj-section {
+  position: relative;
+  padding-block: var(--sj-section-gap);
+}
+
+.sj-section-dark {
+  color: var(--sj-text-light);
+  background: var(--sj-bg-dark);
+}
+
+.sj-section-gallery {
+  color: var(--sj-text-light);
+  background: var(--sj-gradient-dark);
+}
+
+/* -------------------------
+   12. 3D FOUNDATION
+-------------------------- */
+
+.sj-perspective {
+  perspective: var(--sj-perspective);
+}
+
+.sj-3d-preserve {
+  transform-style: preserve-3d;
+}
+
+.sj-depth-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    transform var(--sj-transition-normal),
+    box-shadow var(--sj-transition-normal);
+  box-shadow: var(--sj-shadow-card);
+}
+
+@media (hover: hover) {
+  .sj-depth-card:hover {
+    transform:
+      translateY(-10px)
+      rotateX(2deg)
+      rotateY(-2deg);
+    box-shadow: var(--sj-shadow-floating);
+  }
+}
+
+.sj-glass {
+  background: rgba(243, 235, 221, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.sj-gold-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--sj-champagne),
+    transparent
+  );
+}
+
+/* -------------------------
+   13. BUTTON FOUNDATION
+-------------------------- */
+
+.sj-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 28px;
+  border: 1px solid transparent;
+  border-radius: var(--sj-radius-pill);
+  font-weight: 700;
+  transition:
+    transform var(--sj-transition-normal),
+    background var(--sj-transition-normal),
+    box-shadow var(--sj-transition-normal);
+}
+
+.sj-button-primary {
+  color: var(--sj-espresso);
+  background: var(--sj-gradient-gold);
+  box-shadow: var(--sj-shadow-gold);
+}
+
+.sj-button-secondary {
+  color: var(--sj-ivory);
+  background: transparent;
+  border-color: var(--sj-border-gold);
+}
+
+@media (hover: hover) {
+  .sj-button:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* -------------------------
+   14. ACCESSIBILITY
+-------------------------- */
+
+.sj-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* -------------------------
+   15. RESPONSIVE FOUNDATION
+-------------------------- */
+
+@media (max-width: 768px) {
+  :root {
+    --sj-header-height: 72px;
+    --sj-section-gap: 4rem;
+  }
+
+  .sj-button {
+    min-height: 48px;
+    padding: 12px 22px;
+  }
+
+  .sj-depth-card {
+    transform: none;
+  }
+}
+
+@media (max-width: 420px) {
+  :root {
+    --sj-page-padding: 1rem;
+  }
+}

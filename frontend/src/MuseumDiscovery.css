@@ -1,0 +1,537 @@
+
+.museum-discovery {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 120px max(6vw, 24px) 76px;
+  color: var(--espresso, #281A16);
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(214, 180, 119, 0.19), transparent 34%),
+    radial-gradient(ellipse at 88% 76%, rgba(182, 93, 45, 0.10), transparent 36%),
+    linear-gradient(145deg, #F5EBDD, #EDE0CD 58%, #F4EBDD);
+}
+
+.museum-discovery::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.20;
+  background-image:
+    linear-gradient(rgba(101, 67, 50, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(101, 67, 50, 0.045) 1px, transparent 1px);
+  background-size: 76px 76px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+}
+
+.museum-discovery-header,
+.museum-category-intro,
+.museum-category-grid,
+.museum-discovery-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.museum-discovery-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  max-width: 1500px;
+  margin: 0 auto 76px;
+}
+
+.museum-discovery-eyebrow,
+.museum-category-intro,
+.museum-discovery-footer {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.20em;
+}
+
+.museum-discovery-eyebrow {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: var(--amber, #B65D2D);
+}
+
+.museum-discovery-heading h2 {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(48px, 7vw, 94px);
+  font-weight: 400;
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+}
+
+.museum-discovery-heading h2 em {
+  color: var(--mocha, #654332);
+  font-weight: 400;
+}
+
+.museum-discovery-heading p {
+  max-width: 480px;
+  margin: 27px 0 0;
+  color: #79695E;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.museum-discovery-index {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding-bottom: 8px;
+  color: #8A7665;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.museum-index-number {
+  color: var(--champagne-dark, #AD854B);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 84px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.museum-category-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1500px;
+  margin: 0 auto 20px;
+  padding-bottom: 17px;
+  color: #8A7665;
+  border-bottom: 1px solid rgba(101, 67, 50, 0.20);
+}
+
+.museum-category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+  max-width: 1500px;
+  margin: 0 auto;
+  perspective: 1400px;
+}
+
+.museum-category-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 430px;
+  overflow: hidden;
+  padding: 25px;
+  text-align: left;
+  color: #F5EBDD;
+  border: 1px solid rgba(214, 180, 119, 0.34);
+  border-radius: 3px;
+  background: #35241C;
+  cursor: pointer;
+  isolation: isolate;
+  transform: translateZ(0);
+  transition:
+    transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 650ms ease,
+    border-color 400ms ease;
+}
+
+.museum-card-image {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.83;
+  transform: scale(1.015);
+  transition:
+    transform 1100ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 650ms ease;
+}
+
+.museum-card-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(30, 20, 16, 0.36) 0%,
+      rgba(30, 20, 16, 0.10) 25%,
+      rgba(30, 20, 16, 0.24) 48%,
+      rgba(30, 20, 16, 0.90) 100%
+    ),
+    linear-gradient(
+      115deg,
+      rgba(40, 26, 22, 0.30),
+      transparent 65%
+    );
+  transition: background 500ms ease;
+}
+
+.museum-category-card::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  z-index: 1;
+  border: 1px solid rgba(235, 214, 170, 0.26);
+  pointer-events: none;
+  transition:
+    inset 500ms ease,
+    border-color 500ms ease;
+}
+
+.museum-category-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background: linear-gradient(
+    120deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.13) 48%,
+    transparent 66%
+  );
+  transform: translateX(-110%);
+  transition: transform 950ms ease;
+}
+
+.museum-category-card:hover {
+  z-index: 2;
+  border-color: rgba(235, 214, 170, 0.82);
+  box-shadow:
+    0 28px 65px rgba(40, 26, 22, 0.24),
+    0 0 32px rgba(214, 180, 119, 0.14);
+  transform: translateY(-8px) rotateX(1.5deg);
+}
+
+.museum-category-card:hover .museum-card-image {
+  opacity: 1;
+  transform: scale(1.09);
+}
+
+.museum-category-card:hover::before {
+  inset: 15px;
+  border-color: rgba(235, 214, 170, 0.60);
+}
+
+.museum-category-card:hover::after {
+  transform: translateX(110%);
+}
+
+.museum-category-card:focus-visible {
+  outline: 3px solid var(--champagne, #D6B477);
+  outline-offset: 4px;
+}
+
+.museum-card-number {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  color: rgba(245, 235, 221, 0.91);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.20em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.museum-card-art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  min-height: 165px;
+  place-items: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.museum-card-orbit {
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border: 1px solid rgba(235, 214, 170, 0.43);
+  border-radius: 50%;
+  box-shadow:
+    0 0 35px rgba(214, 180, 119, 0.16),
+    inset 0 0 30px rgba(214, 180, 119, 0.10);
+  transform: rotateX(62deg) rotateZ(-22deg);
+  transition: transform 650ms ease;
+}
+
+.museum-card-orbit::before,
+.museum-card-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(235, 214, 170, 0.30);
+  border-radius: 50%;
+}
+
+.museum-card-orbit::after {
+  inset: -13px;
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.museum-card-symbol {
+  position: relative;
+  z-index: 1;
+  color: #EBD6AA;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 84px;
+  line-height: 1;
+  text-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.48),
+    0 0 35px rgba(214, 180, 119, 0.34);
+  transform: translateZ(30px);
+  transition: transform 650ms ease;
+}
+
+.museum-card-art-line {
+  position: absolute;
+  bottom: 7px;
+  width: 75%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(235, 214, 170, 0.75),
+    transparent
+  );
+}
+
+.museum-category-card:hover .museum-card-orbit {
+  transform: rotateX(55deg) rotateZ(15deg) scale(1.12);
+}
+
+.museum-category-card:hover .museum-card-symbol {
+  transform: translateZ(48px) scale(1.08);
+}
+
+.museum-card-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
+}
+
+.museum-card-subtitle {
+  margin-bottom: 10px;
+  color: rgba(235, 214, 170, 0.96);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.museum-card-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.museum-card-description {
+  max-width: 340px;
+  min-height: 48px;
+  margin-top: 12px;
+  color: rgba(245, 235, 221, 0.88);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.museum-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 15px;
+  color: rgba(235, 214, 170, 0.96);
+  border-top: 1px solid rgba(235, 214, 170, 0.35);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.museum-card-arrow {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  color: var(--espresso, #281A16);
+  border-radius: 50%;
+  background: var(--champagne, #D6B477);
+  font-size: 15px;
+  text-shadow: none;
+  transition:
+    transform 350ms ease,
+    background 350ms ease;
+}
+
+.museum-category-card:hover .museum-card-arrow {
+  transform: rotate(45deg);
+  background: #F0D9A9;
+}
+
+.museum-category-heritage,
+.museum-category-nature,
+.museum-category-gourmet {
+  background-color: #59432E;
+}
+
+.museum-category-style,
+.museum-category-beauty,
+.museum-category-little {
+  background-color: #704A3D;
+}
+
+.museum-category-future,
+.museum-category-automotive,
+.museum-category-makers {
+  background-color: #39342D;
+}
+
+.museum-category-living,
+.museum-category-knowledge,
+.museum-category-collectors {
+  background-color: #594331;
+}
+
+.museum-category-motion,
+.museum-category-pet {
+  background-color: #454331;
+}
+
+.museum-discovery-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1500px;
+  margin: 34px auto 0;
+  padding-top: 22px;
+  color: #8A7665;
+  border-top: 1px solid rgba(101, 67, 50, 0.20);
+  font-size: 9px;
+}
+
+@media (min-width: 1500px) {
+  .museum-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .museum-category-card {
+    min-height: 460px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .museum-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .museum-category-card {
+    min-height: 410px;
+  }
+}
+
+@media (max-width: 900px) {
+  .museum-discovery {
+    padding: 90px 28px 60px;
+  }
+
+  .museum-discovery-header {
+    margin-bottom: 58px;
+  }
+}
+
+@media (max-width: 580px) {
+  .museum-discovery {
+    padding: 72px 17px 48px;
+  }
+
+  .museum-discovery-header {
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 48px;
+  }
+
+  .museum-discovery-heading h2 {
+    font-size: clamp(43px, 12vw, 62px);
+  }
+
+  .museum-discovery-heading p {
+    max-width: 300px;
+    font-size: 13px;
+  }
+
+  .museum-index-number {
+    font-size: 48px;
+  }
+
+  .museum-discovery-index {
+    font-size: 7px;
+  }
+
+  .museum-category-intro {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
+
+  .museum-category-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .museum-category-card {
+    min-height: 390px;
+    padding: 23px;
+  }
+
+  .museum-card-art {
+    min-height: 145px;
+  }
+
+  .museum-card-title {
+    font-size: 29px;
+  }
+
+  .museum-discovery-footer {
+    flex-direction: column;
+    font-size: 8px;
+  }
+}
+
+@media (hover: none) {
+  .museum-category-card:hover {
+    transform: none;
+  }
+
+  .museum-category-card:hover .museum-card-image {
+    transform: scale(1.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .museum-category-card,
+  .museum-category-card *,
+  .museum-category-card::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

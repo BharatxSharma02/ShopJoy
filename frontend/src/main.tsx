@@ -8,3 +8,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+import "./PremiumHeader.css";
+import "./MuseumEntrancePolish.css";
+import "./CategoryGalleryPolish.css";
+import "./ProductGalleryPolish.css";
+import "./BrandStoryPolish.css";

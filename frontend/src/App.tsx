@@ -7,8 +7,14 @@ import CartDrawer from "./CartDrawer";
 import WishlistDrawer from "./WishlistDrawer";
 import { usePersistentCart } from "./usePersistentCart";
 import { usePersistentWishlist } from "./usePersistentWishlist";
+import MuseumEntrance from "./MuseumEntrance";
+import MuseumDiscovery from "./MuseumDiscovery";
+import type { MuseumCategory } from "./MuseumDiscovery";
+
+import "./theme.css";
 import "./App.css";
 import "./HeroShowcase.css";
+import "./MuseumExperience.css";
 
 function App() {
   const [activeCategory, setActiveCategory] = useState("All Finds");
@@ -46,7 +52,6 @@ function App() {
     setCart((current) => {
       const index = current.indexOf(id);
       if (index === -1) return current;
-
       return current.filter((_, itemIndex) => itemIndex !== index);
     });
   };
@@ -77,12 +82,21 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const exploreMuseumCategory = (_category: MuseumCategory) => {
+    setActiveCategory("All Finds");
+    setSearch("");
+    document.getElementById("popular")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
   return (
     <div className="shopjoy">
       <div className="announcement">
         <span>THE JOY OF DISCOVERY</span>
         <p>Little things. Big happiness. Discover something wonderful.</p>
-        <span className="announcement-right">✳ SHOP THE JOY</span>
+        <span className="announcement-right">✦ SHOP THE JOY</span>
       </div>
 
       <header className="site-header">
@@ -100,7 +114,7 @@ function App() {
 
         <nav className={menuOpen ? "main-nav nav-open" : "main-nav"}>
           <a href="#discover" onClick={() => setMenuOpen(false)}>Discover</a>
-          <a href="#categories" onClick={() => setMenuOpen(false)}>Categories</a>
+          <a href="#museum-discovery" onClick={() => setMenuOpen(false)}>Collections</a>
           <a href="#popular" onClick={() => setMenuOpen(false)}>Best Sellers</a>
           <a href="#story" onClick={() => setMenuOpen(false)}>Our Story</a>
         </nav>
@@ -144,56 +158,30 @@ function App() {
         />
       ) : (
         <main>
-          <section className="hero-showcase" id="discover">
-            <div className="hero-showcase-content">
-              <span className="hero-showcase-eyebrow">
-                ✳ THE ART OF DISCOVERY
-              </span>
-
-              <h1 className="hero-showcase-title">
-                Find your
-                <span>everyday joy.</span>
-              </h1>
-
-              <p className="hero-showcase-description">
-                Thoughtfully picked finds, unexpected favourites and little
-                discoveries that make every day feel extraordinary.
-              </p>
-
-              <a className="hero-showcase-button" href="#popular">
-                Explore the collection ↗
-              </a>
-            </div>
-
-            <div className="hero-showcase-visual">
-              <div className="hero-showcase-glow" />
-              <div className="hero-showcase-orbit" />
-
-              <img
-                className="hero-showcase-image"
-                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=90"
-                alt="Premium modern living space with elegant interior styling"
-              />
-
-              <div className="hero-showcase-floating-card">
-                <small>THE SHOPJOY EDIT</small>
-                <strong>Good things live here.</strong>
-              </div>
-            </div>
-          </section>
+          <div id="discover">
+            <MuseumEntrance
+              onExplore={() => {
+                document.getElementById("museum-discovery")?.scrollIntoView({
+                  behavior: "smooth",
+                });
+              }}
+            />
+          </div>
 
           <section className="trust-strip">
-            <div><span>✳</span> Curated discoveries</div>
+            <div><span>✦</span> Curated discoveries</div>
             <div><span>◇</span> Thoughtful choices</div>
             <div><span>♡</span> Made for everyday joy</div>
             <div><span>↗</span> New finds, always</div>
           </section>
 
+          <MuseumDiscovery onSelectCategory={exploreMuseumCategory} />
+
           <section className="category-section" id="categories">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">A WORLD OF GOOD FINDS</span>
-                <h2>Explore by <em>mood.</em></h2>
+                <span className="eyebrow">QUICK PRODUCT FILTERS</span>
+                <h2>Browse your <em>finds.</em></h2>
               </div>
               <p>Different interests. One happy place.</p>
             </div>
@@ -238,6 +226,7 @@ function App() {
                     tabIndex={0}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
                         openProduct(product);
                       }
                     }}
@@ -297,7 +286,7 @@ function App() {
 
             {visibleProducts.length === 0 && (
               <div className="empty-results">
-                <span>✳</span>
+                <span>✦</span>
                 <h3>No finds just yet.</h3>
                 <p>Try another search or explore all categories.</p>
                 <button
@@ -318,16 +307,20 @@ function App() {
           </section>
 
           <section className="story-section" id="story">
-            <div className="story-mark">✳</div>
+            <div className="story-mark">✦</div>
             <span className="eyebrow">THE SHOPJOY PHILOSOPHY</span>
-            <h2>It's not just shopping.<br />It's the <em>joy of finding.</em></h2>
+            <h2>
+              It's not just shopping.
+              <br />
+              It's the <em>joy of finding.</em>
+            </h2>
             <p>
               We believe the best things aren't always the biggest things.
               Sometimes, happiness is a thoughtful little discovery you
               didn't know you needed.
             </p>
             <a href="#discover" className="text-link">
-              A little more joy <span>↑</span>
+              A little more joy <span>↗</span>
             </a>
           </section>
         </main>
@@ -350,7 +343,7 @@ function App() {
         aria-label="WhatsApp contact number to be configured"
         title="WhatsApp contact will be added before launch"
       >
-        ✆
+        ☎
       </a>
 
       {cartOpen && (

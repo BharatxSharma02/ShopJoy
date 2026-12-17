@@ -1,0 +1,137 @@
+
+/* SHOPJOY — PREMIUM CATEGORY GALLERY */
+
+.shopjoy .museum-discovery {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(190, 148, 98, 0.12), transparent 48%),
+    linear-gradient(180deg, #eee4d6 0%, #e5d6c4 100%);
+}
+
+.shopjoy .museum-discovery::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(104, 72, 48, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(104, 72, 48, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  content: "";
+  pointer-events: none;
+}
+
+.shopjoy .museum-discovery .museum-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #493326;
+  border: 1px solid rgba(174, 133, 82, 0.45);
+  border-radius: 3px;
+  box-shadow: 0 12px 32px rgba(54, 34, 22, 0.12);
+  transition:
+    transform 450ms cubic-bezier(.2,.7,.2,1),
+    box-shadow 450ms ease,
+    border-color 450ms ease;
+}
+
+.shopjoy .museum-discovery .museum-card:hover {
+  transform: translateY(-8px);
+  border-color: #d8b47d;
+  box-shadow: 0 24px 48px rgba(54, 34, 22, 0.24);
+}
+
+.shopjoy .museum-discovery .museum-card-image {
+  transform: scale(1.001);
+  transition: transform 900ms cubic-bezier(.2,.7,.2,1);
+}
+
+.shopjoy .museum-discovery .museum-card:hover .museum-card-image {
+  transform: scale(1.075);
+}
+
+.shopjoy .museum-discovery .museum-card-image-overlay {
+  background:
+    linear-gradient(180deg, rgba(29, 19, 13, 0.02) 10%, rgba(29, 19, 13, 0.28) 48%, rgba(29, 19, 13, 0.9) 100%),
+    linear-gradient(90deg, rgba(29, 19, 13, 0.2), transparent 80%);
+  transition: opacity 400ms ease;
+}
+
+.shopjoy .museum-discovery .museum-card:hover .museum-card-image-overlay {
+  opacity: 0.94;
+}
+
+.shopjoy .museum-discovery .museum-card::after {
+  position: absolute;
+  inset: 9px;
+  z-index: 2;
+  border: 1px solid rgba(235, 207, 164, 0.34);
+  content: "";
+  pointer-events: none;
+  transition: inset 400ms ease, border-color 400ms ease;
+}
+
+.shopjoy .museum-discovery .museum-card:hover::after {
+  inset: 14px;
+  border-color: rgba(245, 218, 177, 0.75);
+}
+
+.shopjoy .museum-discovery .museum-card .museum-category-title,
+.shopjoy .museum-discovery .museum-card h2,
+.shopjoy .museum-discovery .museum-card h3 {
+  color: #fff0dc;
+  text-shadow: 0 3px 15px rgba(0, 0, 0, 0.45);
+}
+
+.shopjoy .museum-discovery .museum-card p {
+  color: rgba(255, 239, 218, 0.82);
+}
+
+.shopjoy .museum-discovery .museum-card button {
+  cursor: pointer;
+}
+
+.shopjoy .museum-discovery .museum-card button:focus-visible {
+  outline: 2px solid #e7c18a;
+  outline-offset: 5px;
+}
+
+.shopjoy .museum-discovery .museum-card .museum-orbit {
+  opacity: 0.45;
+  transition: opacity 400ms ease, transform 600ms ease;
+}
+
+.shopjoy .museum-discovery .museum-card:hover .museum-orbit {
+  opacity: 0.9;
+  transform: rotate(12deg) scale(1.06);
+}
+
+.shopjoy .museum-discovery .museum-category-intro {
+  color: #74543b;
+}
+
+.shopjoy .museum-discovery .museum-discovery-heading {
+  color: #38251a;
+}
+
+@media (max-width: 760px) {
+  .shopjoy .museum-discovery .museum-card {
+    box-shadow: 0 8px 22px rgba(54, 34, 22, 0.14);
+  }
+
+  .shopjoy .museum-discovery .museum-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .shopjoy .museum-discovery .museum-card::after {
+    inset: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopjoy .museum-discovery .museum-card,
+  .shopjoy .museum-discovery .museum-card-image,
+  .shopjoy .museum-discovery .museum-card::after {
+    transition: none !important;
+  }
+}
