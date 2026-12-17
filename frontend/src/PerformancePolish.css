@@ -1,0 +1,86 @@
+
+/* SHOPJOY — PERFORMANCE & RESPONSIVE OPTIMIZATION */
+
+.shopjoy {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.shopjoy img {
+  max-width: 100%;
+}
+
+.shopjoy button,
+.shopjoy a,
+.shopjoy input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shopjoy button {
+  touch-action: manipulation;
+}
+
+.shopjoy img[loading="lazy"] {
+  content-visibility: auto;
+}
+
+.shopjoy .museum-card,
+.shopjoy .product-card,
+.shopjoy .story-image {
+  backface-visibility: hidden;
+}
+
+.shopjoy .museum-card-image,
+.shopjoy .product-card img {
+  will-change: auto;
+}
+
+@media (max-width: 760px) {
+  .shopjoy {
+    font-size: 15px;
+  }
+
+  .shopjoy .museum-card,
+  .shopjoy .product-card {
+    transform: none;
+  }
+
+  .shopjoy .museum-card:hover,
+  .shopjoy .product-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .shopjoy .museum-card-image,
+  .shopjoy .product-card img {
+    transform: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .shopjoy .museum-topline,
+  .shopjoy .museum-bottomline {
+    letter-spacing: 1px;
+  }
+
+  .shopjoy .museum-edition-number {
+    display: none;
+  }
+
+  .shopjoy .museum-floating-label {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopjoy *,
+  .shopjoy *::before,
+  .shopjoy *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -13,3 +13,5 @@ import "./MuseumEntrancePolish.css";
 import "./CategoryGalleryPolish.css";
 import "./ProductGalleryPolish.css";
 import "./BrandStoryPolish.css";
+import "./TrustFooter.css";
+import "./PerformancePolish.css";
