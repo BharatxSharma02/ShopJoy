@@ -1,0 +1,53 @@
+
+.product-sort {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px 0;
+}
+
+.product-sort label {
+  color: #98704e;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.product-sort select {
+  min-width: 190px;
+  padding: 13px 38px 13px 15px;
+  border: 1px solid rgba(120, 82, 53, 0.28);
+  border-radius: 2px;
+  outline: none;
+  background: #f8f2e9;
+  color: #38271e;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.product-sort select:hover,
+.product-sort select:focus {
+  border-color: #b88652;
+  box-shadow: 0 0 0 3px rgba(184, 134, 82, 0.1);
+}
+
+.product-sort select option {
+  background: #f8f2e9;
+  color: #38271e;
+}
+
+@media (max-width: 600px) {
+  .product-sort {
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .product-sort select {
+    flex: 1;
+    min-width: 0;
+  }
+}
